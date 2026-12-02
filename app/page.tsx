@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/userAuth";
 import { stripRuby } from "@/lib/ruby";
 import { Ruby } from "@/components/Ruby";
 import type { Exam } from "@/lib/types";
-import { userLogout } from "./actions";
+import { AppShell } from "@/components/AppShell";
 
 export const dynamic = "force-dynamic";
 
@@ -27,32 +27,17 @@ export default async function Home() {
   const groups = groupByLevel(exams);
 
   return (
-    <div className="min-h-dvh bg-gray-50">
-      <header className="flex items-center bg-black px-4 py-3 text-white">
-        <span className="shrink-0 text-xl font-bold whitespace-nowrap">eduTech CBT</span>
-        <span className="ml-auto mr-3 min-w-0 truncate text-sm text-gray-300">{user.name}</span>
-        <form action={userLogout}>
-          <button className="shrink-0 rounded border border-gray-500 px-3 py-1 text-sm whitespace-nowrap text-gray-200 hover:bg-white/10">
-            ログアウト
-          </button>
-        </form>
-      </header>
-      <div className="h-1.5 bg-brand-600" />
-      <main className="mx-auto max-w-3xl p-4 sm:p-8">
+    <AppShell active="/" userName={user.name}>
         <div className="mb-6 flex flex-wrap items-end gap-3">
           <div className="mr-auto">
-            <h1 className="text-2xl font-bold">Paket Ujian</h1>
+            <h1 className="text-2xl font-bold">
+              Paket Ujian <span className="text-lg font-medium text-gray-500">試験 · Business Career</span>
+            </h1>
             <p className="text-sm text-gray-600">
               <b>Latihan</b>: tanpa batas waktu, kunci & pembahasan langsung muncul, bisa diulang.{" "}
               <b>Simulasi Ujian</b>: seperti ujian asli (ada waktu), hanya 1 kali.
             </p>
           </div>
-          <Link
-            href="/progress"
-            className="rounded border border-brand-600 bg-white px-4 py-2 text-sm font-bold text-brand-700 hover:bg-brand-50"
-          >
-            Perkembangan saya
-          </Link>
         </div>
 
         <div className="space-y-8">
@@ -138,7 +123,6 @@ export default async function Home() {
             </section>
           ))}
         </div>
-      </main>
-    </div>
+    </AppShell>
   );
 }

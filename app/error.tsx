@@ -2,23 +2,24 @@
 
 import Link from "next/link";
 
+/** Tampilan jika terjadi kesalahan saat memuat halaman. */
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main className="grid min-h-dvh place-items-center bg-gray-50 p-6 text-center">
-      <div>
-        <h1 className="text-xl font-bold">Terjadi kesalahan</h1>
+    <div className="flex min-h-dvh items-center justify-center bg-gray-50 p-4">
+      <div className="max-w-sm rounded-lg border border-gray-200 bg-white p-6 text-center shadow-sm">
+        <div className="text-lg font-bold">エラーが発生しました</div>
         <p className="mt-1 text-sm text-gray-600">
-          エラーが発生しました。Jawaban Anda yang sudah tersimpan tidak hilang. Silakan coba lagi.
+          Terjadi kesalahan. Jawaban yang sudah tersimpan tidak hilang. Coba lagi; jika masih gagal, hubungi admin/trainer.
         </p>
-        <div className="mt-5 flex justify-center gap-2">
-          <button onClick={reset} className="rounded bg-brand-600 px-5 py-2 text-sm font-bold text-white hover:bg-brand-700">
+        <div className="mt-4 flex justify-center gap-2">
+          <button onClick={reset} className="rounded bg-brand-600 px-4 py-2 font-bold text-white hover:bg-brand-700">
             Coba lagi
           </button>
-          <Link href="/" className="rounded border border-gray-300 bg-white px-5 py-2 text-sm font-bold hover:bg-gray-100">
-            Beranda
+          <Link href="/" className="rounded border border-gray-300 px-4 py-2 hover:bg-gray-50">
+            トップへ
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

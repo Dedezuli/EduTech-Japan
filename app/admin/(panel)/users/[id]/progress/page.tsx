@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getUser, listExams, listResults } from "@/lib/db";
+import { getUser, listExams, listKotobaResults, listResults } from "@/lib/db";
+import { listDecks } from "@/lib/kotoba";
+import { KotobaProgress } from "@/components/KotobaProgress";
 import { ProgressView } from "@/components/ProgressView";
 import { PrintButton } from "@/components/PrintButton";
 
@@ -11,7 +13,12 @@ export default async function UserProgressPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const user = await getUser(id);
   if (!user) notFound();
-  const [exams, results] = await Promise.all([listExams(), listResults({ userId: id })]);
+  const [exams, results, decks, kotoba] = await Promise.all([
+    listExams(),
+    listResults({ userId: id }),
+    listDecks(),
+    listKotobaResults({ userId: id }),
+  ]);
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 print:hidden">
@@ -22,6 +29,7 @@ export default async function UserProgressPage({ params }: { params: Promise<{ i
         </Link>
       </div>
       <ProgressView user={user} exams={exams.filter((e) => e.questions.length > 0)} results={results} />
+      <KotobaProgress decks={decks} results={kotoba} />
     </>
   );
 }

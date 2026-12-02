@@ -1,31 +1,30 @@
-import Link from "next/link";
-import { listExams, listResults } from "@/lib/db";
+import { listExams, listKotobaResults, listResults } from "@/lib/db";
+import { listDecks } from "@/lib/kotoba";
 import { requireUser } from "@/lib/userAuth";
+import { AppShell } from "@/components/AppShell";
 import { ProgressView } from "@/components/ProgressView";
+import { KotobaProgress } from "@/components/KotobaProgress";
 
 export const dynamic = "force-dynamic";
 
-/** Perkembangan peserta sendiri. */
+/** Perkembangan peserta sendiri: paket ujian + kotoba. */
 export default async function MyProgressPage() {
   const user = await requireUser("/progress");
-  const [exams, results] = await Promise.all([listExams(), listResults({ userId: user.id })]);
+  const [exams, results, decks, kotoba] = await Promise.all([
+    listExams(),
+    listResults({ userId: user.id }),
+    listDecks(),
+    listKotobaResults({ userId: user.id }),
+  ]);
   return (
-    <div className="min-h-dvh bg-gray-50">
-      <header className="flex items-center bg-black px-4 py-3 text-white">
-        <span className="text-lg font-bold">
-          <ruby>
-            学習状況<rt>がくしゅうじょうきょう</rt>
-          </ruby>{" "}
-          · Perkembangan saya
-        </span>
-        <Link href="/" className="ml-auto rounded border border-gray-500 px-3 py-1 text-sm text-gray-200 hover:bg-white/10">
-          トップへ
-        </Link>
-      </header>
-      <div className="h-1.5 bg-brand-600" />
-      <main className="mx-auto max-w-3xl p-4 sm:p-6">
+    <AppShell active="/progress" userName={user.name}>
+      <h1 className="mb-4 text-2xl font-bold">
+        Perkembangan saya <span className="text-lg font-medium text-gray-500">学習状況</span>
+      </h1>
+      <div className="space-y-5">
         <ProgressView user={user} exams={exams.filter((e) => e.questions.length > 0)} results={results} />
-      </main>
-    </div>
+        <KotobaProgress decks={decks} results={kotoba} />
+      </div>
+    </AppShell>
   );
 }

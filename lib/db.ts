@@ -677,3 +677,66 @@ export async function getAttemptById(id: string): Promise<(Attempt & { user: Pub
   const r = await prisma.attempt.findUnique({ where: { id }, include: { answers: true, user: { select: publicUserSelect } } });
   return r ? { ...toAttempt(r), user: toPublicUser(r.user) } : undefined;
 }
+
+// ---------- Kotoba (kosakata) ----------
+
+export interface KotobaRecord {
+  id: string;
+  userId: string;
+  deckId: string;
+  setNo: number;
+  mode: string;
+  correct: number;
+  total: number;
+  score: number;
+  wrong: number[];
+  createdAt: number;
+}
+
+type KotobaRow = Prisma.KotobaResultGetPayload<object>;
+
+function toKotoba(r: KotobaRow): KotobaRecord {
+  let wrong: number[] = [];
+  try {
+    const v = JSON.parse(r.wrong);
+    if (Array.isArray(v)) wrong = v.filter((x): x is number => typeof x === "number");
+  } catch {
+    /* abaikan */
+  }
+  return { ...r, wrong, createdAt: r.createdAt.getTime() };
+}
+
+export async function saveKotobaResult(input: {
+  userId: string;
+  deckId: string;
+  setNo: number;
+  mode: string;
+  correct: number;
+  total: number;
+  wrong: number[];
+}): Promise<KotobaRecord> {
+  const total = Math.max(0, Math.min(500, Math.floor(input.total)));
+  const correct = Math.max(0, Math.min(total, Math.floor(input.correct)));
+  const row = await prisma.kotobaResult.create({
+    data: {
+      userId: input.userId,
+      deckId: input.deckId,
+      setNo: Math.floor(input.setNo),
+      mode: ["kartu", "jp-id", "id-jp"].includes(input.mode) ? input.mode : "jp-id",
+      correct,
+      total,
+      score: scoreOf(correct, total),
+      wrong: JSON.stringify(input.wrong.filter((n) => Number.isInteger(n)).slice(0, 500)),
+    },
+  });
+  return toKotoba(row);
+}
+
+export async function listKotobaResults(filter: { userId?: string; deckId?: string } = {}): Promise<KotobaRecord[]> {
+  await ready();
+  const rows = await prisma.kotobaResult.findMany({
+    where: { userId: filter.userId, deckId: filter.deckId },
+    orderBy: { createdAt: "asc" },
+  });
+  return rows.map(toKotoba);
+}

@@ -67,6 +67,7 @@ model User {
   sessions     Session[]
   attempts     Attempt[]
   results      ResultLog[]
+  kotoba       KotobaResult[]
 }
 
 model Session {
@@ -141,4 +142,23 @@ model ResultLog {
 
   @@index([userId, createdAt])
   @@index([examId])
+}
+
+/// Hasil latihan kotoba (kosakata) per set.
+model KotobaResult {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deckId    String
+  setNo     Int
+  /// "kartu" | "jp-id" | "id-jp"
+  mode      String
+  correct   Int
+  total     Int
+  score     Int
+  /// JSON: nomor kata yang salah / belum hafal
+  wrong     String   @default("[]")
+  createdAt DateTime @default(now())
+
+  @@index([userId, deckId])
 }

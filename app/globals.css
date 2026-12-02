@@ -82,3 +82,20 @@ rt {
     display: none !important;
   }
 }
+
+/* ---------- Cetak / PDF laporan ---------- */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  rt {
+    font-size: 0.55em;
+  }
+}
